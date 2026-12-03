@@ -1,10 +1,10 @@
 instrument {
     name = "Stoch RSI X Alert OS OB V.1",
     short_name = "StochRSI_X",
-    overlay = true
+    overlay = true,
+    icon = "indicators:RSI"
 }
 
--- 1.  Stoch RSI 
 input_group {
     "Stoch RSI & Source Settings",
     usePureRsi  = input(false, "Use Raw RSI Instead of Stoch RSI", input.boolean),
@@ -18,7 +18,6 @@ input_group {
     rsiObLevel  = input(70.0, "Raw RSI Overbought Level", input.double, 0.0, 100.0)
 }
 
--- 2.  X
 input_group {
     "Exit (X) Signal Settings",
     showLongExit   = input(true, "Show Overbought X (Above Bar)", input.boolean),
@@ -27,7 +26,6 @@ input_group {
     shortExitColor = input { default = "#FF6D00", type = input.color }
 }
 
---  RSI (Wilder)
 local change  = close - close[1]
 local gain    = max(change, 0)
 local loss    = max(-change, 0)
@@ -36,7 +34,6 @@ local avgLoss = rma(loss, rsiLength)
 local rs      = iff(avgLoss == 0, 100, avgGain / avgLoss)
 local rsiVal  = iff(avgLoss == 0, 100, 100 - (100 / (1 + rs)))
 
---  Stoch RSI (%K  %D)
 local rsiLow   = lowest(rsiVal, stochLength)
 local rsiHigh  = highest(rsiVal, stochLength)
 local rsiRange = rsiHigh - rsiLow
@@ -45,17 +42,14 @@ local rawStoch = iff(rsiRange > 0, 100 * (rsiVal - rsiLow) / rsiRange, 0)
 local k = sma(rawStoch, smoothK)
 local d = sma(k, smoothD)
 
---  Stoch RSI (%K)  Raw RSI (rsiVal)
 local oscNow  = iff(usePureRsi, rsiVal, k)
 local oscPrev = iff(usePureRsi, rsiVal[1], k[1])
 local obLimit = iff(usePureRsi, rsiObLevel, overbought)
 local osLimit = iff(usePureRsi, rsiOsLevel, oversold)
 
---  X 
 local longExit  = showLongExit and (oscNow >= obLimit) and (oscPrev < obLimit)
 local shortExit = showShortExit and (oscNow <= osLimit) and (oscPrev > osLimit)
 
---  X  Medium  OB / OS 
 plot_shape(
     longExit,
     "Overbought X",
