@@ -1,0 +1,64 @@
+--[[
+=====================================================
+    FB: facebook.com/Indicator.Arrow
+   :  Candle Breakout Arrow (v.1.0)
+  website : https://indicatorarrow.vip
+=====================================================
+--]]
+
+instrument {
+    name = "Candle Breakout Arrow (v.1.0)",
+    short_name = "Candle_Break_v1_0",
+    icon = "indicators:Oscillator",
+    overlay = true
+}
+
+input_group {
+    "Arrow Visibility",
+
+    showBuyArrow = input(true, "Show Buy Arrow", input.boolean),
+    showSellArrow = input(true, "Show Sell Arrow", input.boolean)
+}
+
+input_group {
+    "Arrow Color Settings",
+
+    buyColor = input("#00ff00", "Buy Arrow Color", input.color),
+    sellColor = input("#ff0000", "Sell Arrow Color", input.color)
+}
+
+local prevHigh = high[1]
+local prevLow = low[1]
+
+local isGreenCandle = close > open
+local isRedCandle = close < open
+
+local isCloseAbovePrevHigh = (prevHigh ~= nil) and (close > prevHigh)
+local isCloseBelowPrevLow = (prevLow ~= nil) and (close < prevLow)
+
+signalBuy = showBuyArrow and isGreenCandle and isCloseAbovePrevHigh
+signalSell = showSellArrow and isRedCandle and isCloseBelowPrevLow
+
+plot_shape(
+    signalBuy,
+    "BUY",
+    shape_style.triangleup,
+    shape_size.medium,
+    buyColor,
+    shape_location.belowbar,
+    0,
+    "BUY",
+    "white"
+)
+
+plot_shape(
+    signalSell,
+    "SELL",
+    shape_style.triangledown,
+    shape_size.medium,
+    sellColor,
+    shape_location.abovebar,
+    0,
+    "SELL",
+    "white"
+)
